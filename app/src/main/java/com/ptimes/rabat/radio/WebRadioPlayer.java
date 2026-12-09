@@ -99,7 +99,10 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
     private final AudioManager audioManager;
     private final PowerManager.WakeLock wakeLock;
 
+    private List<MediaItem> items = ImmutableList.of();
     private List<MediaItemData> playlist = ImmutableList.of();
+    /** Replaces the station's subtitle on screen (the prayer countdown); null keeps it. */
+    private @Nullable CharSequence subtitle;
     private boolean playWhenReady;
     private @Player.PlayWhenReadyChangeReason int playWhenReadyReason =
             PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST;
@@ -244,26 +247,48 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
     }
 
     private List<MediaItem> currentItems() {
-        List<MediaItem> items = new ArrayList<>();
-        for (MediaItemData data : playlist) items.add(data.mediaItem);
-        return items;
+        return new ArrayList<>(items);
     }
 
     /** There is only one station, so any item stands for it; the current page keeps playing. */
     private void setPlaylist(List<MediaItem> mediaItems) {
+        items = ImmutableList.copyOf(mediaItems);
+        buildPlaylist();
+        if (playlist.isEmpty()) end();
+    }
+
+    /**
+     * Shows {@code text} under the station's name wherever the session is shown: the car's
+     * media card and player, and the phone's media notification.
+     */
+    public void setSubtitle(@Nullable CharSequence text) {
+        if (text == null ? subtitle == null : subtitle != null && text.toString().equals(subtitle.toString())) {
+            return;
+        }
+        subtitle = text;
+        buildPlaylist();
+        invalidateState();
+    }
+
+    private void buildPlaylist() {
         ImmutableList.Builder<MediaItemData> list = ImmutableList.builder();
-        for (int i = 0; i < mediaItems.size(); i++) {
-            MediaItem item = mediaItems.get(i);
-            list.add(new MediaItemData.Builder(item.mediaId + "#" + i)
+        for (int i = 0; i < items.size(); i++) {
+            MediaItem item = items.get(i);
+            MediaItemData.Builder data = new MediaItemData.Builder(item.mediaId + "#" + i)
                     .setMediaItem(item)
                     .setIsSeekable(false)
                     .setIsDynamic(true)
                     .setLiveConfiguration(item.liveConfiguration)
-                    .setDurationUs(C.TIME_UNSET)
-                    .build());
+                    .setDurationUs(C.TIME_UNSET);
+            if (subtitle != null) {
+                data.setMediaMetadata(item.mediaMetadata.buildUpon()
+                        .setArtist(subtitle)
+                        .setSubtitle(subtitle)
+                        .build());
+            }
+            list.add(data.build());
         }
         playlist = list.build();
-        if (playlist.isEmpty()) end();
     }
 
     // --- Playing ----------------------------------------------------------------------

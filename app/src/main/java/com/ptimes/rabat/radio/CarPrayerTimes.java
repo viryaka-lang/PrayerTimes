@@ -32,7 +32,7 @@ final class CarPrayerTimes {
         Context context = AppSettings.wrap(base);
         MediaMetadata metadata = new MediaMetadata.Builder()
                 .setTitle(context.getString(R.string.car_prayer_times))
-                .setSubtitle(headline(context))
+                .setSubtitle(headline(base))
                 .setArtworkUri(RadioStation.resourceUri(context, R.drawable.ic_crescent))
                 .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
                 .setIsBrowsable(true)
@@ -72,7 +72,8 @@ final class CarPrayerTimes {
     }
 
     /** "Fajr 05:47 · 8:25 remaining", or "+5 min since adhan" just after a prayer. */
-    private static String headline(Context context) {
+    static String headline(Context base) {
+        Context context = AppSettings.wrap(base);
         Instant now = PrayerData.now();
         PrayerData.Next current = PrayerData.current(context, now);
         PrayerData.Next next = current != null ? current : PrayerData.next(context, now);

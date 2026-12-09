@@ -32,13 +32,16 @@ import java.util.List;
 public class RadioService extends MediaLibraryService {
 
     private @Nullable MediaLibrarySession session;
+    private WebRadioPlayer player;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        WebRadioPlayer player = new WebRadioPlayer(this);
+        player = new WebRadioPlayer(this);
         // Ready with the station, so a bare "play" from the car or a headset starts it.
         player.setMediaItem(RadioStation.item(this));
+        // Under the station's name: the time to the next prayer, or since the last one.
+        player.setSubtitle(CarPrayerTimes.headline(this));
         PendingIntent openApp = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -50,11 +53,15 @@ public class RadioService extends MediaLibraryService {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    /** Once a minute: the car redraws the prayer times, so the countdown and "next" move on. */
+    /**
+     * Once a minute: the countdown under the station's name and the car's prayer times
+     * list move on.
+     */
     private final Runnable refresh = new Runnable() {
         @Override
         public void run() {
             if (session == null) return;
+            player.setSubtitle(CarPrayerTimes.headline(RadioService.this));
             session.notifyChildrenChanged(RadioStation.ROOT_ID, 2, null);
             session.notifyChildrenChanged(CarPrayerTimes.FOLDER_ID, PrayerData.COUNT, null);
             handler.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000);
