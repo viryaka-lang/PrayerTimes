@@ -26,6 +26,8 @@ public final class AppSettings {
 
     private static final String PREFS = "settings";
     private static final String KEY_CITY = "city";
+    private static final String KEY_AUTO_CITY = "auto_city";
+    private static final String KEY_AUTO_KM = "auto_km";
     private static final String KEY_LANG = "lang";
     private static final String KEY_CLOCK = "clock";
     private static final String KEY_ALERTS = "alerts";
@@ -52,6 +54,24 @@ public final class AppSettings {
 
     public static void setCity(Context context, int code) {
         prefs(context).edit().putInt(KEY_CITY, code).apply();
+    }
+
+    /** Whether the city follows the phone's location ({@link AutoCity}). */
+    public static boolean autoCity(Context context) {
+        return prefs(context).getBoolean(KEY_AUTO_CITY, false);
+    }
+
+    public static void setAutoCity(Context context, boolean value) {
+        prefs(context).edit().putBoolean(KEY_AUTO_CITY, value).apply();
+    }
+
+    /** How far the phone was from the automatic city at the last check, or -1. */
+    public static float autoDistanceKm(Context context) {
+        return prefs(context).getFloat(KEY_AUTO_KM, -1);
+    }
+
+    static void setAutoDistanceKm(Context context, float km) {
+        prefs(context).edit().putFloat(KEY_AUTO_KM, km).apply();
     }
 
     /** The chosen city's name in the app language. */
@@ -147,7 +167,7 @@ public final class AppSettings {
 
     /** Changes whenever a setting that affects rendered text or times changes. */
     public static String signature(Context context) {
-        return cityCode(context) + "|" + language(context) + "|" + clock(context) + "|"
+        return cityCode(context) + "|" + autoCity(context) + "|" + language(context) + "|" + clock(context) + "|"
                 + locale(context).toLanguageTag() + "|" + is24Hour(context);
     }
 }

@@ -39,6 +39,13 @@
     <string name="city_current">%1$s، المدينة الحالية</string>
     <string name="city_change">%1$s، تغيير المدينة</string>
     <string name="city_hint">تتبع الأوقات جدول وزارة الأوقاف لكل مدينة من مدنها الـ190. اختر أقرب مدينة إن لم تجد مدينتك.</string>
+    <string name="city_auto">تلقائي</string>
+    <string name="city_auto_short">%1$s · تلقائي</string>
+    <string name="city_auto_off">يستعمل الموقع التقريبي لهاتفك، كلما فتحت التطبيق، لاختيار أقرب مدينة. يبقى موقعك على الهاتف.</string>
+    <string name="city_auto_locating">جارٍ تحديد موقعك…</string>
+    <string name="city_auto_on">أقرب مدينة: %1$s، على بعد %2$d كلم. يُحدَّث كلما فتحت التطبيق.</string>
+    <string name="city_auto_no_fix">تعذّر تحديد موقعك. تأكد من تفعيل الموقع؛ يحتفظ التطبيق بآخر مدينة إلى ذلك الحين.</string>
+    <string name="city_auto_denied">الوصول إلى الموقع غير مسموح لهذا التطبيق. اضغط للسماح به.</string>
     <string name="back">رجوع</string>
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>

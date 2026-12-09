@@ -34,12 +34,49 @@
             android:textSize="22sp" />
     </LinearLayout>
 
+    <!-- Automatic: follow the phone's location. -->
+    <LinearLayout
+        android:id="@+id/auto_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp">
+
+        <Switch
+            android:id="@+id/auto_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            android:minHeight="40dp"
+            android:text="@string/city_auto"
+            android:textAlignment="viewStart"
+            android:textColor="@color/text"
+            android:textSize="17sp"
+            android:track="@drawable/switch_track_bg" />
+
+        <TextView
+            android:id="@+id/auto_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="viewStart"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+
     <EditText
         android:id="@+id/search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/bg_card"
         android:hint="@string/city_search"
         android:imeOptions="actionSearch"

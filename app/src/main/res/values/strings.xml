@@ -41,6 +41,13 @@
     <string name="city_change">%1$s, change city</string>
     <string name="city_hint">Times follow the Ministry of Habous timetable for each of its 190 cities. Pick the nearest one if yours isn\'t listed.</string>
     <string name="check_mark" translatable="false">✓</string>
+    <string name="city_auto">Automatic</string>
+    <string name="city_auto_short">%1$s · automatic</string>
+    <string name="city_auto_off">Uses your phone\'s approximate location, each time you open the app, to pick the nearest city. Your location stays on the phone.</string>
+    <string name="city_auto_locating">Finding your location…</string>
+    <string name="city_auto_on">Nearest city: %1$s, %2$d km away. Checked each time you open the app.</string>
+    <string name="city_auto_no_fix">Couldn\'t get your location. Check that location is on; the app keeps the last city until then.</string>
+    <string name="city_auto_denied">Location isn\'t allowed for this app. Tap to allow it.</string>
     <string name="language">Language</string>
     <string name="language_system">Phone default</string>
     <!-- Each language is named in itself, whatever the current language. -->

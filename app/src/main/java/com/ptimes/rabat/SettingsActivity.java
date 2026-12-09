@@ -31,7 +31,8 @@ public class SettingsActivity extends BaseActivity {
         padForSystemBars(findViewById(R.id.root));
         findViewById(R.id.back).setOnClickListener(v -> finish());
 
-        ((TextView) findViewById(R.id.city_name)).setText(AppSettings.cityName(this));
+        ((TextView) findViewById(R.id.city_name)).setText(AppSettings.autoCity(this)
+                ? getString(R.string.city_auto_short, AppSettings.cityName(this)) : AppSettings.cityName(this));
         findViewById(R.id.city_row).setOnClickListener(
                 v -> startActivity(new Intent(this, CityActivity.class)));
 

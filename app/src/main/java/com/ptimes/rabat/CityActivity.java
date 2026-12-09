@@ -1,15 +1,20 @@
 package com.ptimes.rabat;
 
+import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import java.text.Normalizer;
@@ -20,12 +25,18 @@ import java.util.Locale;
 /** Picks the city whose prayer times the app, widgets, alerts and Android Auto show. */
 public class CityActivity extends BaseActivity {
 
+    private static final int REQUEST_LOCATION = 1;
+
     private List<Cities.City> all;
     private final List<Cities.City> shown = new ArrayList<>();
     private boolean arabic;
     private int chosen;
     private Adapter adapter;
     private View empty;
+    private Switch autoSwitch;
+    private TextView autoStatus;
+    /** Set when Android stopped showing the location prompt, so a tap opens the app's settings. */
+    private boolean locationBlocked;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +54,10 @@ public class CityActivity extends BaseActivity {
         adapter = new Adapter();
         list.setAdapter(adapter);
         list.setOnItemClickListener((parent, view, position, id) -> choose(shown.get(position)));
+
+        autoSwitch = findViewById(R.id.auto_switch);
+        autoStatus = findViewById(R.id.auto_status);
+        findViewById(R.id.auto_row).setOnClickListener(v -> toggleAuto());
 
         EditText search = findViewById(R.id.search);
         search.addTextChangedListener(new TextWatcher() {
@@ -64,6 +79,75 @@ public class CityActivity extends BaseActivity {
                 list.setSelectionFromTop(i, 0);
                 break;
             }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isRecreating()) return;
+        // Permission may have been granted in the system settings meanwhile.
+        if (AppSettings.autoCity(this) && AutoCity.hasPermission(this)) {
+            locate();
+        } else {
+            showAuto(null, false);
+        }
+    }
+
+    private void toggleAuto() {
+        if (AppSettings.autoCity(this) && AutoCity.hasPermission(this)) {
+            AppSettings.setAutoCity(this, false);
+            showAuto(null, false);
+        } else if (AutoCity.hasPermission(this)) {
+            AppSettings.setAutoCity(this, true);
+            locate();
+        } else if (locationBlocked) {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } else {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_LOCATION);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQUEST_LOCATION) return;
+        if (AutoCity.hasPermission(this)) {
+            AppSettings.setAutoCity(this, true);
+            locate();
+        } else {
+            locationBlocked = !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+            showAuto(null, true);
+        }
+    }
+
+    private void locate() {
+        autoSwitch.setChecked(true);
+        autoStatus.setText(R.string.city_auto_locating);
+        AutoCity.update(this, match -> {
+            if (isDestroyed()) return;
+            if (match != null) {
+                chosen = AppSettings.cityCode(this);
+                adapter.notifyDataSetChanged();
+            }
+            showAuto(match, false);
+        });
+    }
+
+    /** The switch and the line under it; {@code match} is the latest location result, if any. */
+    private void showAuto(AutoCity.Match match, boolean denied) {
+        boolean on = AppSettings.autoCity(this) && AutoCity.hasPermission(this);
+        autoSwitch.setChecked(on);
+        if (denied || (AppSettings.autoCity(this) && !AutoCity.hasPermission(this))) {
+            autoStatus.setText(R.string.city_auto_denied);
+        } else if (!on) {
+            autoStatus.setText(R.string.city_auto_off);
+        } else if (match == null) {
+            autoStatus.setText(R.string.city_auto_no_fix);
+        } else {
+            autoStatus.setText(getString(R.string.city_auto_on, match.city.name(arabic),
+                    Math.round(match.km)));
         }
     }
 
@@ -94,6 +178,7 @@ public class CityActivity extends BaseActivity {
     }
 
     private void choose(Cities.City city) {
+        AppSettings.setAutoCity(this, false); // a city picked by hand stays put
         if (city.code != AppSettings.cityCode(this)) {
             AppSettings.setCity(this, city.code);
             PrayerWidget.updateAll(this);

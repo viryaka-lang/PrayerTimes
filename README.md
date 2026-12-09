@@ -2,7 +2,7 @@
 
 Android app with the prayer times for any of the 190 cities in the Ministry of Habous timetable (Rabat until you pick another), always shown in Moroccan time. English and Arabic.
 
-- Pick your city from the list (search in Latin or Arabic letters); the app, widgets, alerts and Android Auto all follow it
+- Pick your city from the list (search in Latin or Arabic letters); the app, widgets, alerts and Android Auto all follow it. Or turn on *Automatic* to use the nearest city to the phone, checked each time the app opens
 - Next prayer with a live countdown, and a count-up for 30 minutes after each adhan
 - Home screen and lock screen widgets: "Now & next" and a large one with the whole day
 - Prayer alerts (10 minutes before and at each prayer), also as banners in Android Auto
