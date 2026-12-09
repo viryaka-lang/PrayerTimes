@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
@@ -48,9 +47,15 @@ import java.util.Locale;
  * the notification and Android Auto can start and stop it.
  *
  * Live radio has nothing to resume, so pausing closes the page (no data used while
- * paused) and playing opens it again. The player also handles audio focus (pauses for
- * calls, lowers the volume under navigation prompts) and stops when headphones are
- * unplugged.
+ * paused) and playing opens it again. The player stops when headphones are unplugged.
+ *
+ * Audio focus is left to the WebView: its media player takes focus itself when the
+ * stream starts, pauses for calls and resumes after them, and lowers the volume under
+ * navigation prompts. A focus request of our own would only be taken away by that
+ * player a moment later, which used to stop the radio. When the page's player pauses
+ * without us asking, this class works out whether another app took over (then it
+ * stops), a call is on (then it waits), or the page stopped by itself (then it plays
+ * again).
  */
 @OptIn(markerClass = UnstableApi.class)
 public final class WebRadioPlayer extends SimpleBasePlayer {
@@ -65,6 +70,10 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
     /** How long the page may take to start playing, or stay stuck buffering. */
     private static final long START_TIMEOUT_MS = 45_000;
     private static final long STALL_TIMEOUT_MS = 30_000;
+    /** How long after an unexpected pause to look at what caused it. */
+    private static final long PAUSE_CHECK_MS = 1_500;
+    /** How long a pause with no other sound may last before the radio plays again. */
+    private static final long PAUSE_RESUME_MS = 10_000;
 
     /**
      * Run in the page once loaded: finds the player's media element, follows its events
@@ -88,7 +97,6 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
     private final Context context;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AudioManager audioManager;
-    private final AudioFocusRequest focusRequest;
     private final PowerManager.WakeLock wakeLock;
 
     private List<MediaItemData> playlist = ImmutableList.of();
@@ -97,7 +105,12 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
             PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST;
     private @Player.State int playbackState = STATE_IDLE;
     private @Nullable PlaybackException error;
+    /** The page's player is paused, by a call or for a moment, while we still want sound. */
     private boolean transientLoss;
+    /** The page's media element is paused (its last event was "pause"). */
+    private boolean pagePaused;
+    /** When the current unexpected pause began. */
+    private long pausedAt;
     private boolean noisyRegistered;
     private int attempts;
 
@@ -109,6 +122,7 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
 
     private final Runnable load = this::load;
     private final Runnable timeout = this::retry;
+    private final Runnable pauseCheck = this::checkPause;
 
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override
@@ -120,46 +134,10 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
         }
     };
 
-    private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
-        switch (change) {
-            case AudioManager.AUDIOFOCUS_GAIN:
-                transientLoss = false;
-                js("m.volume=1;m.play();");
-                break;
-            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
-                // A call or voice assistant: pause, and resume when it ends.
-                transientLoss = true;
-                js("m.pause();");
-                break;
-            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
-                // A navigation prompt: keep playing, quieter.
-                js("m.volume=0.2;");
-                break;
-            case AudioManager.AUDIOFOCUS_LOSS:
-                // Another app started playing: stop for good.
-                playWhenReady = false;
-                playWhenReadyReason = PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS;
-                end();
-                if (playbackState == STATE_BUFFERING) playbackState = STATE_READY;
-                break;
-            default:
-                return;
-        }
-        invalidateState();
-    };
-
     public WebRadioPlayer(Context context) {
         super(Looper.getMainLooper());
         this.context = context;
         audioManager = context.getSystemService(AudioManager.class);
-        focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                .setAudioAttributes(new android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build())
-                .setWillPauseWhenDucked(false)
-                .setOnAudioFocusChangeListener(focusListener, handler)
-                .build();
         wakeLock = context.getSystemService(PowerManager.class)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PrayerTimes:radio");
         wakeLock.setReferenceCounted(false);
@@ -290,12 +268,15 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
 
     // --- Playing ----------------------------------------------------------------------
 
-    /** Takes audio focus and opens the page, unless it is already playing. */
+    /** Opens the page, or plays it again if it is open but paused. */
     private void begin() {
-        if (web != null || loadPending) return;
-        if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            playWhenReady = false;
-            playWhenReadyReason = PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS;
+        if (loadPending) return;
+        if (web != null) {
+            if (pagePaused) {
+                handler.removeCallbacks(pauseCheck);
+                transientLoss = false;
+                js("m.play();");
+            }
             return;
         }
         if (!noisyRegistered) {
@@ -313,12 +294,11 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
         load();
     }
 
-    /** Closes the page and gives back audio focus. */
+    /** Closes the page, which also gives back its audio focus. */
     private void end() {
         handler.removeCallbacks(load);
         loadPending = false;
         closePage();
-        audioManager.abandonAudioFocusRequest(focusRequest);
         if (noisyRegistered) {
             context.unregisterReceiver(noisy);
             noisyRegistered = false;
@@ -378,6 +358,8 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
 
     private void closePage() {
         handler.removeCallbacks(timeout);
+        handler.removeCallbacks(pauseCheck);
+        pagePaused = false;
         generation++;
         if (web != null) {
             web.stopLoading();
@@ -420,21 +402,63 @@ public final class WebRadioPlayer extends SimpleBasePlayer {
         switch (event) {
             case "playing":
                 handler.removeCallbacks(timeout);
+                handler.removeCallbacks(pauseCheck);
                 attempts = 0;
+                pagePaused = false;
+                transientLoss = false;
                 playbackState = STATE_READY;
                 break;
             case "waiting":
+                pagePaused = false;
                 if (playbackState == STATE_READY) playbackState = STATE_BUFFERING;
                 handler.removeCallbacks(timeout);
                 handler.postDelayed(timeout, STALL_TIMEOUT_MS);
                 break;
             case "pause":
-                // Paused by the page rather than by us: start it again.
-                if (playWhenReady && !transientLoss) js("m.play();");
+                // We never pause the page (stopping closes it), so the WebView paused it
+                // for another sound, or the page stopped by itself. Look again shortly,
+                // once the other sound has started.
+                if (!pagePaused) {
+                    pagePaused = true;
+                    pausedAt = android.os.SystemClock.elapsedRealtime();
+                }
+                handler.removeCallbacks(pauseCheck);
+                if (playWhenReady) handler.postDelayed(pauseCheck, PAUSE_CHECK_MS);
                 return;
             default: // error, ended, missing, blocked
                 retry();
                 return;
+        }
+        invalidateState();
+    }
+
+    /** Decides what an unexpected pause of the page's player means; see the class comment. */
+    private void checkPause() {
+        if (web == null || !pagePaused || !playWhenReady) return;
+        int mode = audioManager.getMode();
+        boolean call = mode == AudioManager.MODE_IN_CALL
+                || mode == AudioManager.MODE_IN_COMMUNICATION
+                || mode == AudioManager.MODE_RINGTONE
+                || mode == AudioManager.MODE_CALL_SCREENING;
+        if (call) {
+            // The WebView plays again when the call ends.
+            transientLoss = true;
+            handler.postDelayed(pauseCheck, PAUSE_CHECK_MS);
+        } else if (audioManager.isMusicActive()) {
+            // Another app is playing: stop, as any media app does.
+            playWhenReady = false;
+            playWhenReadyReason = PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS;
+            end();
+            if (playbackState == STATE_BUFFERING) playbackState = STATE_READY;
+        } else if (android.os.SystemClock.elapsedRealtime() - pausedAt >= PAUSE_RESUME_MS) {
+            // Nothing else is sounding for a while: the page stopped by itself.
+            transientLoss = false;
+            js("m.play();");
+            return;
+        } else {
+            // Perhaps a voice assistant listening: wait a little before playing again.
+            transientLoss = true;
+            handler.postDelayed(pauseCheck, PAUSE_CHECK_MS);
         }
         invalidateState();
     }
