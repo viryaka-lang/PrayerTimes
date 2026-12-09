@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <automotiveApp>
-    <!-- Prayer times screen (car.PrayerCarAppService) -->
-    <uses name="template" />
-    <!-- Radio Mohammed VI (radio.RadioService) -->
+    <!-- Radio Mohammed VI and the prayer times (radio.RadioService) -->
     <uses name="media" />
 </automotiveApp>

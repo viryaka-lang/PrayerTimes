@@ -8,4 +8,5 @@
     <string name="radio_connecting">Connecting to the radio…</string>
     <string name="radio_stop">Stop the radio</string>
     <string name="radio_failed">Radio unavailable. Tap to try again.</string>
+    <string name="car_prayer_times">Prayer times today</string>
 </resources>

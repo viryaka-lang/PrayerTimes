@@ -47,7 +47,8 @@ android {
 }
 
 dependencies {
-    implementation("androidx.car.app:app:1.7.0")
+    // NotificationCompat and ContextCompat.
+    implementation("androidx.core:core:1.17.0")
     // Radio Mohammed VI: media session for Android Auto, the notification and the app.
     implementation("androidx.media3:media3-session:1.11.1")
 }

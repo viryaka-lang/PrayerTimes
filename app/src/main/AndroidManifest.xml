@@ -80,35 +80,23 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- Android Auto. Prayer times have no category of their own, so the screen
-             registers as POI. Sideloaded, it shows on the car screen only with Android
-             Auto's developer settings: Unknown sources on and Application mode = Developer. -->
+        <!-- Android Auto. Android Auto gives an app one entry on the car screen, so the app
+             is a media app (radio.RadioService) whose two tabs are the radio and today's
+             prayer times. Sideloaded, it shows on the car screen only with Android Auto's
+             developer setting Unknown sources on. -->
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
-        <meta-data
-            android:name="androidx.car.app.minCarApiLevel"
-            android:value="1" />
 
-        <service
-            android:name=".car.PrayerCarAppService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.POI" />
-            </intent-filter>
-        </service>
-
-        <!-- Radio Mohammed VI as a media app: Android Auto lists it with its media apps
-             (an official Android for Cars category, unlike the POI screen above) and plays
-             it through this session. Exported without a permission because Android Auto
+        <!-- Radio Mohammed VI and the prayer times as a media app: Android Auto lists it
+             with its media apps and plays the radio through this session. Exported without a permission because Android Auto
              and other media controllers must bind to it; voice searches ("play Radio
              Mohammed VI") all resolve to the station. -->
         <service
             android:name=".radio.RadioService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback"
-            android:label="@string/radio_name"
+            android:label="@string/app_name"
             tools:ignore="ExportedService">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />

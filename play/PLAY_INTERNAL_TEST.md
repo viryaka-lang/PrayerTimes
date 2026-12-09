@@ -1,10 +1,8 @@
 # Publishing Rabat Prayer Times as a private Google Play internal test
 
 > **Not needed just to use it in your car.** The USB-installed app shows on the car
-> screen once Android Auto → ⋮ → Developer settings has **Unknown sources** ticked and
-> **Application mode = Developer** (tested in the Desktop Head Unit, see
-> `android-auto-screen.jpg`). It still won't be listed in the phone's *Customize launcher*,
-> only in the car's app grid. Use this guide only if you later want to install from Play.
+> screen once Android Auto → ⋮ → Developer settings has **Unknown sources** ticked
+> (tested in the Desktop Head Unit). Use this guide only if you later want to install from Play.
 
 Goal: install the app from Google Play so Android Auto accepts it. An internal test is
 visible only to the Google accounts you list; nothing is public.
@@ -84,7 +82,7 @@ Answer each section:
   • Home screen widget in several sizes with a large countdown
   • Arabic-only or English interface, right-to-left layout in Arabic
   • 12- or 24-hour clock
-  • Android Auto screen with the next prayer and today's times
+  • Android Auto: Radio Mohammed VI and today's prayer times on the car screen
   • Moroccan Hijri dates, updated automatically when online
   • No ads, no tracking; works offline
 
@@ -123,12 +121,9 @@ Then open Android Auto → **Customize launcher**: *Rabat Prayer Times* should b
 - Google reviews Android Auto apps, and internal testing may not skip that for the
   Android Auto form factor. Check Play Console → **Publishing overview** for a pending
   review or a rejection notice.
-- Prayer times aren't an official Android for Cars category; the app registers as
-  **POI** (points of interest). Google may reject that for this app.
-- The radio is a regular Android Auto **media app** (`<uses name="media"/>`), a category
-  Google accepts. It shows in Android Auto's media apps (the headphones icon and the app
-  grid) even where the prayer times screen is refused. Sideloaded over USB, it needs the
-  same Android Auto developer setting, **Unknown sources**.
+- The app is a regular Android Auto **media app** (`<uses name="media"/>`), a category
+  Google accepts: the radio, with today's prayer times as a second tab. Sideloaded over
+  USB, it needs the Android Auto developer setting **Unknown sources**.
 
 ## Future updates
 

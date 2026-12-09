@@ -29,8 +29,8 @@ Rabat Prayer Times shows prayer times for Rabat, Morocco, from a table built int
 
 **Android Auto**
 
-When connected to a car, the app shows the same prayer times on the car screen, and
-Radio Mohammed VI can be played from the car's media apps. No data
+When connected to a car, the app appears among the car's media apps, with Radio
+Mohammed VI and today's prayer times. No data
 is sent to the car maker or to anyone else.
 
 **Contact**

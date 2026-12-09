@@ -7,4 +7,5 @@
     <string name="radio_connecting">جارٍ الاتصال بالإذاعة…</string>
     <string name="radio_stop">إيقاف الإذاعة</string>
     <string name="radio_failed">الإذاعة غير متاحة. اضغط للمحاولة مجددًا.</string>
+    <string name="car_prayer_times">أوقات الصلاة اليوم</string>
 </resources>
