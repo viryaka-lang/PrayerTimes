@@ -70,6 +70,9 @@ public class SettingsActivity extends BaseActivity {
             }
         });
 
+        findViewById(R.id.alarm_row).setOnClickListener(
+                v -> startActivity(new Intent(this, AlarmSettingsActivity.class)));
+
         ViewGroup reminders = findViewById(R.id.reminders_box);
         for (int k = 0; k < Reminders.COUNT; k++) {
             int kind = k;
@@ -108,7 +111,23 @@ public class SettingsActivity extends BaseActivity {
         ((TextView) findViewById(R.id.exact_status))
                 .setText(canScheduleExact() ? R.string.exact_on : R.string.exact_off);
         showAlertsStatus();
+        showAlarmStatus();
         showHijriStatus();
+    }
+
+    /** "On for Fajr, Isha · At the prayer time", or how to turn alarms on. */
+    private void showAlarmStatus() {
+        StringBuilder names = new StringBuilder();
+        for (int index : PrayerAlarm.PRAYERS) {
+            if (!PrayerAlarm.enabled(this, index)) continue;
+            if (names.length() > 0) names.append(AppSettings.isArabic(this) ? "، " : ", ");
+            names.append(PrayerData.name(this, index));
+        }
+        int lead = PrayerAlarm.leadMinutes(this);
+        ((TextView) findViewById(R.id.alarm_status)).setText(names.length() == 0
+                ? getString(R.string.alarm_settings_off)
+                : getString(R.string.alarm_settings_on, names, lead == 0
+                        ? getString(R.string.alarm_at_time) : getResources().getQuantityString(R.plurals.alarm_before, lead, lead)));
     }
 
     /** Looks for new Hijri dates now, off the main thread, and says what happened. */

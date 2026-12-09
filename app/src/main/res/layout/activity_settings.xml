@@ -131,6 +131,37 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- Prayer alarms: their own screen (AlarmSettingsActivity). -->
+        <LinearLayout
+            android:id="@+id/alarm_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/alarm_title"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/alarm_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
         <TextView
             style="@style/SectionLabel"
             android:text="@string/reminders_section" />

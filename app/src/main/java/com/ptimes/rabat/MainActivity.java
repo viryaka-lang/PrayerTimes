@@ -118,6 +118,7 @@ public class MainActivity extends BaseActivity {
         PrayerWidget.updateAll(this);
         PrayerAlerts.schedule(this);
         Reminders.schedule(this);
+        PrayerAlarm.schedule(this);
         HijriUpdate.schedule(this);
         handler.post(tick);
     }

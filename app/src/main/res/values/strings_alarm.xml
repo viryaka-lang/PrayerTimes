@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer alarms (PrayerAlarm, AlarmService, AlarmActivity, AlarmSettingsActivity). -->
+<resources>
+    <string name="alarm_title">Prayer alarms</string>
+    <string name="alarm_settings_off">Off. Tap to have a prayer, such as Fajr, ring like an alarm clock that wakes you.</string>
+    <string name="alarm_settings_on">On for %1$s · %2$s. Tap to change.</string>
+    <string name="alarm_intro">The prayers you pick ring like an alarm clock: full screen, on the alarm volume, until you snooze or dismiss. Alarms sound in silent mode, and in Do Not Disturb as long as it lets alarms through (the default).</string>
+    <string name="alarm_prayers">Ring for</string>
+    <string name="alarm_when">Rings</string>
+    <string name="alarm_at_time">At the prayer time</string>
+    <plurals name="alarm_before">
+        <item quantity="one">%1$d min before</item>
+        <item quantity="other">%1$d min before</item>
+    </plurals>
+    <string name="alarm_rings_at">Rings %1$s</string>
+    <string name="alarm_next">Next alarm: %1$s, %2$s</string>
+    <string name="alarm_none">No alarm set.</string>
+    <string name="alarm_sound_section">Sound</string>
+    <string name="alarm_sound">Alarm sound</string>
+    <string name="alarm_sound_default">The phone\'s alarm sound</string>
+    <string name="alarm_test">Test: ring now</string>
+    <string name="alarm_test_label">Test alarm</string>
+    <string name="alarm_battery_hint">On Samsung phones, keep this app out of \"Sleeping apps\" and \"Deep sleeping apps\" (Settings › Battery › Background usage limits), or alarms may not ring.</string>
+    <string name="alarm_warn_notifications">Notifications are blocked, so the alarm can\'t show its screen. Tap to allow them.</string>
+    <string name="alarm_warn_channel">Prayer alarm notifications are turned down, so the alarm may not show its screen. Tap to set them back to pop up.</string>
+    <string name="alarm_warn_full_screen">The alarm screen can\'t show over the lock screen yet, so the alarm would only ring and pop up as a notification. Tap and allow full screen notifications.</string>
+    <string name="alarm_warn_exact">Alarms and reminders are not allowed, so alarms may ring late. Tap to allow.</string>
+    <string name="alarm_warn_volume">The alarm volume is off, so the alarm will only vibrate. Tap to turn it up.</string>
+    <string name="alarm_dismiss">Dismiss</string>
+    <string name="alarm_snooze">Snooze %1$d min</string>
+    <string name="alarm_snoozed_until">Snoozed until %1$s</string>
+    <string name="alarm_cancel_snooze">Cancel</string>
+    <plurals name="alarm_in_minutes">
+        <item quantity="one">In %1$d min</item>
+        <item quantity="other">In %1$d min</item>
+    </plurals>
+    <string name="alarm_timed_out">The alarm rang for %1$d min without an answer.</string>
+    <string name="alarm_channel_name">Prayer alarms</string>
+    <string name="alarm_channel_desc">The ringing alarm for the prayers you pick. Keep it on \"Pop up\" so the alarm screen shows.</string>
+</resources>
