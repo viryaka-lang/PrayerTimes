@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio Mohammed VI (radio package). Kept apart from strings.xml. -->
+<resources>
+    <string name="radio_name">Radio Mohammed VI du Saint Coran</string>
+    <string name="radio_subtitle">Live · SNRT</string>
+    <string name="radio_section">Radio</string>
+    <string name="radio_play">Listen to Radio Mohammed VI</string>
+    <string name="radio_connecting">Connecting to the radio…</string>
+    <string name="radio_stop">Stop the radio</string>
+    <string name="radio_failed">Radio unavailable. Tap to try again.</string>
+</resources>

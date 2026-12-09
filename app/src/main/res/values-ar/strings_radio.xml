@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radio_name">إذاعة محمد السادس للقرآن الكريم</string>
+    <string name="radio_subtitle">بث مباشر · SNRT</string>
+    <string name="radio_section">الإذاعة</string>
+    <string name="radio_play">الاستماع إلى إذاعة محمد السادس</string>
+    <string name="radio_connecting">جارٍ الاتصال بالإذاعة…</string>
+    <string name="radio_stop">إيقاف الإذاعة</string>
+    <string name="radio_failed">الإذاعة غير متاحة. اضغط للمحاولة مجددًا.</string>
+</resources>
