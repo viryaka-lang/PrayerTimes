@@ -9,7 +9,7 @@ import android.text.format.DateFormat;
 import java.util.Locale;
 
 /**
- * User choices: app language (follow the phone, English, or Arabic-only) and clock format.
+ * User choices: city, app language (follow the phone, English, or Arabic-only) and clock format.
  *
  * Every screen, the widget and the Android Auto screen read text through
  * {@link #wrap(Context)}, so the language applies everywhere at once.
@@ -25,6 +25,7 @@ public final class AppSettings {
     public static final String CLOCK_12 = "12";
 
     private static final String PREFS = "settings";
+    private static final String KEY_CITY = "city";
     private static final String KEY_LANG = "lang";
     private static final String KEY_CLOCK = "clock";
     private static final String KEY_ALERTS = "alerts";
@@ -38,6 +39,24 @@ public final class AppSettings {
 
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** The Ministry of Habous code of the city whose times are shown; Rabat until one is chosen. */
+    public static int cityCode(Context context) {
+        return prefs(context).getInt(KEY_CITY, Cities.RABAT);
+    }
+
+    public static Cities.City city(Context context) {
+        return Cities.byCode(cityCode(context));
+    }
+
+    public static void setCity(Context context, int code) {
+        prefs(context).edit().putInt(KEY_CITY, code).apply();
+    }
+
+    /** The chosen city's name in the app language. */
+    public static String cityName(Context context) {
+        return city(context).name(isArabic(context));
     }
 
     public static String language(Context context) {
@@ -126,9 +145,9 @@ public final class AppSettings {
         return base.createConfigurationContext(config);
     }
 
-    /** Changes whenever a setting that affects rendered text changes. */
+    /** Changes whenever a setting that affects rendered text or times changes. */
     public static String signature(Context context) {
-        return language(context) + "|" + clock(context) + "|" + locale(context).toLanguageTag()
-                + "|" + is24Hour(context);
+        return cityCode(context) + "|" + language(context) + "|" + clock(context) + "|"
+                + locale(context).toLanguageTag() + "|" + is24Hour(context);
     }
 }

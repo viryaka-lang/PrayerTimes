@@ -105,7 +105,7 @@ public final class PrayerAlerts {
         String title = early
                 ? context.getString(R.string.alert_soon, name, LEAD_MINUTES)
                 : context.getString(R.string.alert_now, name);
-        String text = PrayerData.formatTime(context, time) + " · " + context.getString(R.string.city);
+        String text = PrayerData.formatTime(context, time) + " · " + AppSettings.cityName(context);
         // The "soon" alert gives way to the "now" one; the "now" one clears with the count-up.
         long timeoutMs = (early ? LEAD_MINUTES * 60 : PrayerData.SINCE_WINDOW_SECONDS) * 1000;
         post(context, CHANNEL, R.string.channel_name, R.string.channel_desc,

@@ -1,8 +1,9 @@
-# Privacy Policy — Rabat Prayer Times
+# Privacy Policy — Morocco Prayer Times
 
 _Last updated: 1 November 2026_
 
-Rabat Prayer Times shows prayer times for Rabat, Morocco, from a table built into the app.
+Morocco Prayer Times shows prayer times for the Moroccan city you pick from a list in the app,
+computed on your phone.
 
 **Data we collect: none.**
 
@@ -10,9 +11,9 @@ Rabat Prayer Times shows prayer times for Rabat, Morocco, from a table built int
   is announced, it downloads the public table of Moroccan Hijri month starts from GitHub
   (github.com/viryaka-lang/HijriCalendarMaghrib). The request carries no personal data;
   like any web request, GitHub sees your IP address.
-- It does not use location, contacts, the microphone, the camera, or any account.
+- It does not use location (you choose your city yourself), contacts, the microphone, the camera, or any account.
 - It contains no ads, analytics, or tracking.
-- Your settings (language and time format) are stored only on your device and are
+- Your settings (city, language and time format) are stored only on your device and are
   removed when you uninstall the app.
 
 **Permissions the app uses**
@@ -33,11 +34,11 @@ Questions about this policy: [your contact email]
 
 ---
 
-# سياسة الخصوصية — أوقات الصلاة بالرباط
+# سياسة الخصوصية — أوقات الصلاة بالمغرب
 
-يعرض التطبيق أوقات الصلاة لمدينة الرباط من جدول مدمج فيه.
+يعرض التطبيق أوقات الصلاة للمدينة المغربية التي تختارها من قائمة في التطبيق، ويحسبها على هاتفك.
 
 **لا نجمع أي بيانات.** يتصل التطبيق بالإنترنت لغرض واحد فقط: تنزيل جدول بدايات الأشهر الهجرية
 المغربية العام من GitHub مرتين تقريبًا في الشهر عند إعلان الشهر الجديد، دون إرسال أي بيانات شخصية. ولا يستخدم الموقع أو جهات
 الاتصال أو الميكروفون أو الكاميرا أو أي حساب، ولا يحتوي على إعلانات أو تتبع. تُحفظ إعداداتك
-(اللغة وتنسيق الوقت) على جهازك فقط، وتُحذف عند إلغاء تثبيت التطبيق.
+(المدينة واللغة وتنسيق الوقت) على جهازك فقط، وتُحذف عند إلغاء تثبيت التطبيق.
