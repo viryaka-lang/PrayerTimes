@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">منبّه الصلاة</string>
+    <string name="alarm_settings_off">متوقف. اضغط ليرنّ وقت صلاة، كالفجر، مثل المنبّه ليوقظك.</string>
+    <string name="alarm_settings_on">مفعّل لـ %1$s · %2$s. اضغط للتغيير.</string>
+    <string name="alarm_intro">ترنّ الصلوات التي تختارها مثل المنبّه: على كامل الشاشة وبصوت المنبّه، حتى تؤجّله أو توقفه. يرنّ المنبّه في الوضع الصامت، وفي وضع «عدم الإزعاج» ما دام يسمح بالمنبّهات (وهو الإعداد الافتراضي).</string>
+    <string name="alarm_prayers">الصلوات</string>
+    <string name="alarm_when">وقت الرنين</string>
+    <string name="alarm_at_time">عند وقت الصلاة</string>
+    <plurals name="alarm_before">
+        <item quantity="zero">قبلها بـ %1$d دقيقة</item>
+        <item quantity="one">قبلها بدقيقة</item>
+        <item quantity="two">قبلها بدقيقتين</item>
+        <item quantity="few">قبلها بـ %1$d دقائق</item>
+        <item quantity="many">قبلها بـ %1$d دقيقة</item>
+        <item quantity="other">قبلها بـ %1$d دقيقة</item>
+    </plurals>
+    <string name="alarm_rings_at">يرنّ %1$s</string>
+    <string name="alarm_next">المنبّه القادم: %1$s، %2$s</string>
+    <string name="alarm_none">لا يوجد منبّه.</string>
+    <string name="alarm_sound_section">الصوت</string>
+    <string name="alarm_sound">صوت المنبّه</string>
+    <string name="alarm_sound_default">صوت المنبّه في الهاتف</string>
+    <string name="alarm_test">تجربة: رنّ الآن</string>
+    <string name="alarm_test_label">منبّه تجريبي</string>
+    <string name="alarm_battery_hint">في هواتف سامسونج، أبقِ هذا التطبيق خارج «التطبيقات النائمة» و«التطبيقات في سبات عميق» (الإعدادات › البطارية › حدود الاستخدام في الخلفية)، وإلا فقد لا يرنّ المنبّه.</string>
+    <string name="alarm_warn_notifications">الإشعارات محظورة، فلا يمكن للمنبّه إظهار شاشته. اضغط للسماح بها.</string>
+    <string name="alarm_warn_channel">إشعارات منبّه الصلاة مخفّضة، فقد لا تظهر شاشة المنبّه. اضغط لجعلها منبثقة.</string>
+    <string name="alarm_warn_full_screen">لا يمكن لشاشة المنبّه أن تظهر فوق شاشة القفل بعد: سيرنّ المنبّه ويظهر كإشعار فقط. اضغط واسمح بـ«الإشعارات بملء الشاشة».</string>
+    <string name="alarm_warn_exact">المنبّهات والتذكيرات غير مسموح بها، فقد يتأخر المنبّه. اضغط للسماح.</string>
+    <string name="alarm_warn_volume">صوت المنبّه مغلق، فسيهتزّ الهاتف فقط. اضغط لرفعه.</string>
+    <string name="alarm_dismiss">إيقاف</string>
+    <string name="alarm_snooze">تأجيل %1$d دقائق</string>
+    <string name="alarm_snoozed_until">مؤجّل حتى %1$s</string>
+    <string name="alarm_cancel_snooze">إلغاء</string>
+    <plurals name="alarm_in_minutes">
+        <item quantity="zero">بعد %1$d دقيقة</item>
+        <item quantity="one">بعد دقيقة</item>
+        <item quantity="two">بعد دقيقتين</item>
+        <item quantity="few">بعد %1$d دقائق</item>
+        <item quantity="many">بعد %1$d دقيقة</item>
+        <item quantity="other">بعد %1$d دقيقة</item>
+    </plurals>
+    <string name="alarm_timed_out">رنّ المنبّه %1$d دقائق دون ردّ.</string>
+    <string name="alarm_channel_name">منبّه الصلاة</string>
+    <string name="alarm_channel_desc">رنين المنبّه للصلوات التي تختارها. أبقِه «منبثقًا» لتظهر شاشة المنبّه.</string>
+</resources>

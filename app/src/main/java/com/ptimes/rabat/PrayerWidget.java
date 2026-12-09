@@ -77,6 +77,9 @@ public class PrayerWidget extends AppWidgetProvider {
             case Reminders.ACTION_REMINDER:
                 Reminders.onAlarm(context, intent);
                 break;
+            case PrayerAlarm.ACTION_RING:
+                PrayerAlarm.onAlarm(context, intent);
+                break;
             case Intent.ACTION_BOOT_COMPLETED:
             case Intent.ACTION_TIME_CHANGED:
             case Intent.ACTION_TIMEZONE_CHANGED:
@@ -85,6 +88,7 @@ public class PrayerWidget extends AppWidgetProvider {
                 // Alarms are lost on reboot and stale after clock changes.
                 PrayerAlerts.schedule(context);
                 Reminders.schedule(context);
+                PrayerAlarm.schedule(context);
                 HijriUpdate.schedule(context);
                 updateAll(context);
                 break;

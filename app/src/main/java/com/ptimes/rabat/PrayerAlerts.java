@@ -100,6 +100,8 @@ public final class PrayerAlerts {
     }
 
     private static void show(Context base, int index, Instant time, boolean early) {
+        // A prayer alarm ringing at this very time says it already.
+        if (!early && PrayerAlarm.ringsAtPrayer(base, index)) return;
         Context context = AppSettings.wrap(base);
         String name = PrayerData.name(context, index);
         String title = early
