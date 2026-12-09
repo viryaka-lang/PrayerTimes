@@ -16,6 +16,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.ptimes.rabat.radio.RadioButton;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -40,6 +42,7 @@ public class MainActivity extends BaseActivity {
     private View prevDay, nextDay, ringCenter;
     private CountdownRingView ring;
     private LinearLayout rowBox;
+    private RadioButton radio;
 
     private boolean arabic;
     private LocalDate today;
@@ -79,6 +82,7 @@ public class MainActivity extends BaseActivity {
         noData = findViewById(R.id.no_data);
         backToToday = findViewById(R.id.back_to_today);
         rowBox = findViewById(R.id.rows);
+        radio = new RadioButton(this, findViewById(R.id.radio));
 
         nextNameAr.setVisibility(arabic ? View.GONE : View.VISIBLE);
 
@@ -108,6 +112,18 @@ public class MainActivity extends BaseActivity {
                 && AppSettings.anyNotificationsEnabled(this) && AppSettings.firstNotifyRequest(this)) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0);
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        radio.connect();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        radio.disconnect();
     }
 
     @Override

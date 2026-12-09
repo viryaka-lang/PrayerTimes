@@ -16,6 +16,11 @@
          around each month's 29th; nothing is sent. The job waits for a connection. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Radio Mohammed VI (radio.RadioService): plays in a foreground media service and
+         keeps the CPU awake while streaming with the screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -90,6 +95,20 @@
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.POI" />
+            </intent-filter>
+        </service>
+
+        <!-- Radio Mohammed VI as a media app: Android Auto lists it with its media apps
+             (an official Android for Cars category, unlike the POI screen above) and plays
+             it through this session. -->
+        <service
+            android:name=".radio.RadioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            android:label="@string/radio_name">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
     </application>

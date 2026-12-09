@@ -8,8 +8,9 @@ Android app with the prayer times for Rabat, Morocco, from a bundled 2026–2027
 - Reminders: Duha (1 hour before Dhuhr), Friday's hour of response (1 hour before Maghrib) and Qiyam al-layl (1 hour before Fajr)
 - Hijri dates following the Moroccan announcements, refreshed from [HijriCalendarMaghrib](https://github.com/viryaka-lang/HijriCalendarMaghrib) when a new month is announced
 - Android Auto screen
+- Radio Mohammed VI du Saint Coran (SNRT), live: a button on the main screen, and a media app in Android Auto. It plays through SNRT's own web player at [snrtlive.ma](https://snrtlive.ma/fr/idaat-mohammed-assadiss), loaded off screen; only SNRT's site and its streaming provider are loaded (no analytics or ads), and nothing is downloaded while the radio is stopped
 
-Plain Java, no third-party libraries besides androidx.car.app. minSdk 26, targetSdk 36.
+Plain Java, no third-party libraries besides androidx.car.app and androidx.media3 (media session for the radio). minSdk 26, targetSdk 36.
 
 ## Build
 

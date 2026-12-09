@@ -56,8 +56,12 @@ Answer each section:
 - **Target audience:** 18 and over (avoids the Families program; nothing in the app is
   age-restricted).
 - **Data safety:** *Does your app collect or share any of the required user data types?*
-  → **No**. (True: its only internet use is downloading the public Hijri month table from
-  GitHub, sending no user data.) Data is encrypted in transit: **Yes** (HTTPS).
+  → **No**. (True: it downloads the public Hijri month table from GitHub and, when the
+  radio is on, streams SNRT's public live page, sending no user data and blocking the
+  page's analytics.) Data is encrypted in transit: **Yes** (HTTPS).
+- **Foreground service:** the radio declares `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. Play asks
+  what it is for: "Media playback: the user starts a live Quran radio station and it keeps
+  playing with the screen off or in Android Auto".
 - **Government app:** No. **Financial features:** None. **Health:** No. **News:** No.
 - **Advertising ID:** No.
 - **Exact alarms:** the app now declares `USE_EXACT_ALARM` for on-time prayer alerts.
@@ -120,8 +124,11 @@ Then open Android Auto → **Customize launcher**: *Rabat Prayer Times* should b
   Android Auto form factor. Check Play Console → **Publishing overview** for a pending
   review or a rejection notice.
 - Prayer times aren't an official Android for Cars category; the app registers as
-  **POI** (points of interest). Google may reject that for this app. If so, the app can't
-  be distributed for Android Auto in its current form.
+  **POI** (points of interest). Google may reject that for this app.
+- The radio is a regular Android Auto **media app** (`<uses name="media"/>`), a category
+  Google accepts. It shows in Android Auto's media apps (the headphones icon and the app
+  grid) even where the prayer times screen is refused. Sideloaded over USB, it needs the
+  same Android Auto developer setting, **Unknown sources**.
 
 ## Future updates
 
