@@ -98,6 +98,10 @@ public class MainActivity extends BaseActivity {
         backToToday.setOnClickListener(this::goToToday);
         findViewById(R.id.settings).setOnClickListener(
                 v -> startActivity(new Intent(this, SettingsActivity.class)));
+        TextView city = findViewById(R.id.city);
+        city.setText(AppSettings.cityName(this));
+        city.setContentDescription(getString(R.string.city_change, AppSettings.cityName(this)));
+        city.setOnClickListener(v -> startActivity(new Intent(this, CityActivity.class)));
         enableSwipe();
 
         today = PrayerData.today(this);
@@ -120,6 +124,12 @@ public class MainActivity extends BaseActivity {
         Reminders.schedule(this);
         HijriUpdate.schedule(this);
         handler.post(tick);
+        if (AutoCity.active(this)) {
+            int shown = AppSettings.cityCode(this);
+            AutoCity.update(this, match -> {
+                if (!isDestroyed() && AppSettings.cityCode(this) != shown) recreate();
+            });
+        }
     }
 
     @Override

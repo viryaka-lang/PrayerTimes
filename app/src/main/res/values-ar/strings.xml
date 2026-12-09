@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">أوقات الصلاة بالرباط</string>
-    <string name="widget_label">أوقات الصلاة بالرباط</string>
+    <string name="app_name">أوقات الصلاة بالمغرب</string>
+    <string name="widget_label">أوقات الصلاة</string>
     <string name="widget_desc">الصلاة القادمة مع عدّ تنازلي كبير وأوقات اليوم</string>
-    <string name="dual_widget_label">الرباط · الآن والقادمة</string>
+    <string name="dual_widget_label">أوقات الصلاة · الآن والقادمة</string>
     <string name="dual_widget_desc">الوقت منذ دخول الصلاة (30 دقيقة) والعدّ التنازلي للقادمة</string>
-    <string name="city">الرباط</string>
     <string name="next_prayer">الصلاة القادمة</string>
     <string name="remaining">متبقية</string>
     <string name="prayer_now">حان وقت الصلاة</string>
@@ -22,8 +21,8 @@
     <string name="prev_day">اليوم السابق</string>
     <string name="next_day">اليوم التالي</string>
     <string name="no_data">لا توجد بيانات</string>
-    <string name="no_data_long">لا يتضمن جدول أوقات الصلاة بيانات لهذا التاريخ.</string>
-    <string name="footer">أوقات مدينة الرباط، المغرب · جدول 2026–2027 · اسحب القائمة لتغيير اليوم</string>
+    <string name="no_data_long">لا توجد أوقات صلاة لهذا التاريخ.</string>
+    <string name="footer">أوقات وزارة الأوقاف · اسحب القائمة لتغيير اليوم</string>
     <string name="row_description">%1$s، %2$s</string>
     <string name="row_description_next">%1$s، %2$s، الصلاة القادمة</string>
     <string name="countdown_description">%1$s بعد %2$s</string>
@@ -33,6 +32,20 @@
     <string name="hijri_date">%1$s %2$d هـ</string>
 
     <string name="settings">الإعدادات</string>
+    <string name="city_section">المدينة</string>
+    <string name="city_title">اختر مدينتك</string>
+    <string name="city_search">ابحث بين 190 مدينة</string>
+    <string name="city_none">لا توجد مدينة بهذا الاسم</string>
+    <string name="city_current">%1$s، المدينة الحالية</string>
+    <string name="city_change">%1$s، تغيير المدينة</string>
+    <string name="city_hint">تتبع الأوقات جدول وزارة الأوقاف لكل مدينة من مدنها الـ190. اختر أقرب مدينة إن لم تجد مدينتك.</string>
+    <string name="city_auto">تلقائي</string>
+    <string name="city_auto_short">%1$s · تلقائي</string>
+    <string name="city_auto_off">يستعمل الموقع التقريبي لهاتفك، كلما فتحت التطبيق، لاختيار أقرب مدينة. يبقى موقعك على الهاتف.</string>
+    <string name="city_auto_locating">جارٍ تحديد موقعك…</string>
+    <string name="city_auto_on">أقرب مدينة: %1$s، على بعد %2$d كلم. يُحدَّث كلما فتحت التطبيق.</string>
+    <string name="city_auto_no_fix">تعذّر تحديد موقعك. تأكد من تفعيل الموقع؛ يحتفظ التطبيق بآخر مدينة إلى ذلك الحين.</string>
+    <string name="city_auto_denied">الوصول إلى الموقع غير مسموح لهذا التطبيق. اضغط للسماح به.</string>
     <string name="back">رجوع</string>
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>
@@ -79,7 +92,7 @@
     <string name="add_dual_widget">＋ إضافة ودجت \"الآن والقادمة\"</string>
     <string name="add_large_widget">＋ إضافة الودجت الكبير</string>
     <string name="about">حول التطبيق</string>
-    <string name="about_text">أوقات الصلاة لمدينة الرباط من جدول 2026–2027 المدمج، تُعرض دائمًا بالتوقيت المغربي. يعمل دون اتصال بالإنترنت، وعند إعلان كل شهر هجري جديد يجلب التواريخ المحدّثة (HijriCalendarMaghrib على GitHub).</string>
+    <string name="about_text">أوقات الصلاة لمدن جدول وزارة الأوقاف والشؤون الإسلامية الـ190، محسوبة بطريقة الوزارة نفسها، وتُعرض دائمًا بالتوقيت المغربي. يعمل دون اتصال بالإنترنت، وعند إعلان كل شهر هجري جديد يجلب التواريخ المحدّثة (HijriCalendarMaghrib على GitHub).</string>
 
     <string-array name="prayer_names">
         <item>الفجر</item>

@@ -213,7 +213,7 @@ public class PrayerWidget extends AppWidgetProvider {
 
         boolean isToday = next.day.date.equals(PrayerData.today(context));
         String hijri = Hijri.formatShort(context, next.day.date);
-        String header = context.getString(R.string.city) + " · "
+        String header = AppSettings.cityName(context) + " · "
                 + (isToday ? "" : context.getString(R.string.tomorrow) + " · ")
                 + PrayerData.formatDate(context, "EEE d MMM", next.day.date)
                 + (hijri != null ? " · " + hijri : "");

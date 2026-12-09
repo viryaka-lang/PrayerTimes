@@ -2,14 +2,8 @@ package com.ptimes.rabat;
 
 import android.content.Context;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -17,17 +11,15 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Rabat prayer times, read from the bundled CSV.
+ * Prayer times for the chosen city, computed the way the Ministry of Habous computes them
+ * ({@link PrayerCalc}).
  *
- * Each CSV row carries Morocco's UTC offset for that day, and its times are written in it.
- * Times become Instants for countdowns, and are shown and grouped into days using the
- * row's own offset rather than the phone's time zone rules: Morocco moved back to UTC+0
- * in September 2026, and phones with older time zone data would otherwise be an hour off.
+ * Times become Instants for countdowns, and are shown and grouped into days using Morocco's
+ * UTC offset for that date from {@link #offset(LocalDate)} rather than the phone's time zone
+ * rules: Morocco moved back to UTC+0 in September 2026, and phones with older time zone data
+ * would otherwise be an hour off.
  */
 public final class PrayerData {
-
-    /** Only used outside the table's date range. */
-    private static final ZoneId RABAT = ZoneId.of("Africa/Casablanca");
 
     public static final int FAJR = 0;
     public static final int SUNRISE = 1;
@@ -37,9 +29,21 @@ public final class PrayerData {
     public static final int ISHA = 5;
     public static final int COUNT = 6;
 
-    private static final String CSV = "rabat_prayer_times.csv";
+    /** Days before this have no times: Morocco's UTC offsets are only listed from here. */
+    private static final LocalDate FIRST_DAY = LocalDate.of(2026, 1, 1);
 
-    private static Map<LocalDate, Day> days;
+    /**
+     * Morocco's UTC offset by date, from the official changes: UTC+1 with an hour back for
+     * Ramadan until 20 September 2026, UTC+0 since then (decree 2.26.530). Changes fall at
+     * night, never near a prayer. Each entry holds from its date until the next.
+     */
+    private static final LocalDate[] OFFSET_FROM = {
+            FIRST_DAY, LocalDate.of(2026, 2, 15), LocalDate.of(2026, 3, 22), LocalDate.of(2026, 9, 20)};
+    private static final int[] OFFSET_HOURS = {1, 0, 1, 0};
+
+    /** Computed days for {@link #cacheCity}, so the many lookups per screen stay cheap. */
+    private static final Map<LocalDate, Day> days = new HashMap<>();
+    private static int cacheCity = -1;
 
     private PrayerData() {}
 
@@ -69,36 +73,27 @@ public final class PrayerData {
         }
     }
 
-    private static synchronized Map<LocalDate, Day> days(Context context) {
-        if (days != null) return days;
-        Map<LocalDate, Day> map = new HashMap<>();
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(
-                context.getApplicationContext().getAssets().open(CSV), StandardCharsets.UTF_8))) {
-            in.readLine(); // header
-            String line;
-            while ((line = in.readLine()) != null) {
-                String[] f = line.trim().split(",");
-                if (f.length < 9) continue;
-                // Date,Day,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Isha,Timezone
-                LocalDate date = LocalDate.parse(f[0]);
-                ZoneOffset offset = ZoneOffset.ofHours(Integer.parseInt(f[8].trim().substring(3)));
-                Instant[] times = new Instant[COUNT];
-                for (int i = 0; i < COUNT; i++) {
-                    times[i] = date.atTime(LocalTime.parse(f[2 + i])).toInstant(offset);
-                }
-                map.put(date, new Day(date, offset, times));
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot read " + CSV, e);
+    /** Morocco's UTC offset on {@code date}. */
+    public static ZoneOffset offset(LocalDate date) {
+        int hours = OFFSET_HOURS[0];
+        for (int i = 0; i < OFFSET_FROM.length && !date.isBefore(OFFSET_FROM[i]); i++) {
+            hours = OFFSET_HOURS[i];
         }
-        days = map;
-        return days;
+        return ZoneOffset.ofHours(hours);
     }
 
-    /** Morocco's UTC offset at {@code t}, from the table (transitions fall at night, never near a prayer). */
+    /** The city's times on {@code date}, from the Habous method. */
+    static Day compute(Cities.City city, LocalDate date) {
+        int[] minutes = PrayerCalc.minutesUtc(date, city.latitude, city.longitude, city.altitude);
+        Instant midnightUtc = date.atStartOfDay().toInstant(ZoneOffset.UTC);
+        Instant[] times = new Instant[COUNT];
+        for (int i = 0; i < COUNT; i++) times[i] = midnightUtc.plusSeconds(minutes[i] * 60L);
+        return new Day(date, offset(date), times);
+    }
+
+    /** Morocco's UTC offset at {@code t} (changes fall at night, never near a prayer). */
     private static ZoneOffset offsetAt(Context context, Instant t) {
-        Day day = days(context).get(t.atOffset(ZoneOffset.UTC).toLocalDate());
-        return day != null ? day.offset : RABAT.getRules().getOffset(t);
+        return offset(t.atOffset(ZoneOffset.UTC).toLocalDate());
     }
 
     /** The Moroccan calendar date at {@code t}. */
@@ -129,15 +124,24 @@ public final class PrayerData {
         return t.toEpochMilli() - debugOffsetMs;
     }
 
-    /** The day's times, or null when the file has no data for it. */
-    public static Day day(Context context, LocalDate date) {
-        return days(context).get(date);
+    /** The chosen city's times on {@code date}, or null before the first day with known offsets. */
+    public static synchronized Day day(Context context, LocalDate date) {
+        if (date.isBefore(FIRST_DAY)) return null;
+        int city = AppSettings.cityCode(context);
+        if (city != cacheCity) {
+            days.clear();
+            cacheCity = city;
+        }
+        Day day = days.get(date);
+        if (day == null) {
+            if (days.size() > 400) days.clear();
+            day = compute(Cities.byCode(city), date);
+            days.put(date, day);
+        }
+        return day;
     }
 
-    /**
-     * What the countdowns point at: the next listed time, sunrise included (it ends Fajr's
-     * time), or null when the data runs out.
-     */
+    /** What the countdowns point at: the next listed time, sunrise included (it ends Fajr's time). */
     public static Next next(Context context, Instant now) {
         return next(context, now, true);
     }
@@ -195,13 +199,11 @@ public final class PrayerData {
         return null;
     }
 
-    /** When anything shown on the widget next changes: any listed time, or Rabat midnight. */
+    /** When anything shown on the widget next changes: any listed time, or midnight in Morocco. */
     public static Instant nextChange(Context context, Instant now) {
         LocalDate date = dateOf(context, now);
-        Day tomorrow = day(context, date.plusDays(1));
-        Instant best = tomorrow != null
-                ? tomorrow.date.atStartOfDay().toInstant(tomorrow.offset)
-                : date.plusDays(1).atStartOfDay(RABAT).toInstant();
+        LocalDate tomorrow = date.plusDays(1);
+        Instant best = tomorrow.atStartOfDay().toInstant(offset(tomorrow));
         Day day = day(context, date);
         if (day != null) {
             for (int i = 0; i < COUNT; i++) {

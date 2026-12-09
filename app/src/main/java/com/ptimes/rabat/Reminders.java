@@ -110,7 +110,7 @@ public final class Reminders {
         String title = context.getString(TITLES[kind]);
         String text = PrayerData.name(context, BEFORE[kind]) + " "
                 + context.getString(R.string.at_time, PrayerData.formatTime(context, prayer))
-                + " · " + context.getString(R.string.city);
+                + " · " + AppSettings.cityName(context);
         long timeoutMs = PrayerData.toRealMillis(prayer) - System.currentTimeMillis();
         PrayerAlerts.post(context, CHANNEL, R.string.reminders_channel_name,
                 R.string.reminders_channel_desc, NOTIFICATION_ID, title, text, timeoutMs);
