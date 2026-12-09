@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Re-arm the widget refresh alarm after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -100,15 +101,22 @@
 
         <!-- Radio Mohammed VI as a media app: Android Auto lists it with its media apps
              (an official Android for Cars category, unlike the POI screen above) and plays
-             it through this session. -->
+             it through this session. Exported without a permission because Android Auto
+             and other media controllers must bind to it; voice searches ("play Radio
+             Mohammed VI") all resolve to the station. -->
         <service
             android:name=".radio.RadioService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback"
-            android:label="@string/radio_name">
+            android:label="@string/radio_name"
+            tools:ignore="ExportedService">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />
                 <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
     </application>
